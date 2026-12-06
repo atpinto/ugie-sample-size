@@ -1,4 +1,10 @@
 <!DOCTYPE html>
+<!--
+  Sample size for AI-assisted upper GI endoscopy
+  Author: A. Teixeira-Pinto
+  Version: 1.0
+  Date: 3 December 2026
+-->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -7,7 +13,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&display=swap" rel="stylesheet">
 <style>
-/* A TEIXEIRA-PINTO Versio 1.0  3-Dec=2026 */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#0d0f12,#eef1f5);--mut:light-dark(#555d6b,#a1a9b7);--line:light-dark(#dfe2e7,#2a2f38);--soft:light-dark(#f4f4f2,#161a21);--blue:light-dark(#0a5cff,#5b93ff);--red:light-dark(#e6261f,#ff6359);--amber:#ffb400;--green:light-dark(#00a05a,#2bc985);--amb-soft:light-dark(#fff3d1,#3a2f10);--blue-soft:light-dark(#e6efff,#15233f)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
@@ -39,7 +44,6 @@ fieldset>*:not(legend){clear:both}
 .seg input:checked+label{border-color:var(--blue);background:var(--blue-soft);box-shadow:inset 0 0 0 1px var(--blue)}
 .seg input:focus-visible+label{outline:3px solid var(--amber);outline-offset:2px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.grid3{display:grid;grid-template-columns:1fr 1.45fr 1fr;gap:10px}
 .fld{display:block;font-size:15px;color:var(--mut)}
 .box{display:flex;align-items:center;margin-top:4px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding-right:10px}
 .box:focus-within{border-color:var(--blue);outline:3px solid color-mix(in srgb,var(--amber) 70%,transparent)}
@@ -166,9 +170,8 @@ th:first-child,td:first-child{text-align:left}
    <p class="read" id="ovr"></p>
   </fieldset>
   <fieldset><legend>Error rates</legend>
-   <div class="grid3">
-    <label class="fld" for="alpha">Alpha<span class="box"><input id="alpha" type="number" min="0.001" max="0.2" step="0.005" value="0.05"></span></label>
-    <label class="fld" for="sides">Test<span class="box"><select id="sides"><option value="2">Two-sided</option><option value="1">One-sided</option></select></span></label>
+   <div class="grid2">
+    <label class="fld" for="alpha">Alpha (two-sided)<span class="box"><input id="alpha" type="number" min="0.001" max="0.2" step="0.005" value="0.05"></span></label>
     <label class="fld" for="power">Power<span class="box"><input id="power" type="number" min="50" max="99.5" step="1" value="80"><i>%</i></span></label>
    </div>
   </fieldset>
@@ -193,9 +196,10 @@ const PRESETS=[
  {k:'none',name:'None',f:()=>0}
 ];
 const DEF={design:'tandem',s1:90,s2:95,ov:10,ovp:null,alpha:0.05,sides:2,power:80,pop:'fit',prev:0.8,drop:10};
-const KEY='ugi-ss-v2';
+const KEY='ugi-ss-v3';
 let st={...DEF};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)st={...DEF,...s}}catch(e){}
+st.sides=2;
 
 /* ---------- statistics ---------- */
 function qn(p){
@@ -284,13 +288,11 @@ const ids=['s1','s2','alpha','power','prev','drop'];
 function toForm(){
  $('d-'+st.design).checked=true;
  for(const k of ids)$(k).value=st[k];
- $('sides').value=String(st.sides);
  $('p-fit').checked=st.pop==='fit';$('p-esd').checked=st.pop==='esd';
  $('ov').value=st.ov;
 }
 function fromForm(){
  for(const k of ids)st[k]=parseFloat($(k).value);
- st.sides=+$('sides').value;
  st.design=document.querySelector('[name=design]:checked').value;
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}

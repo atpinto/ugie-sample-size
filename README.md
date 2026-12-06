@@ -17,7 +17,7 @@ Built-in prevalences:
 | FIT-positive | 0.8% (0.4–1.6) | Shah et al., Gastrointest Endosc 2023 |
 | After endoscopic resection | 5.2% (2.2–8.3) | derived from Ortigão et al., Endoscopy 2022 |
 
-Default settings: two-sided α = 0.05, 80% power, 10% drop-out.
+Default settings: α = 0.05 (two-sided, fixed), 80% power, 10% drop-out.
 
 ## Running it
 
