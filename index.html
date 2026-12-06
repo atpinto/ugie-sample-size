@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI-UGI sample size</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a protocol worksheet for trialists and statisticians
+   IDEA a metro line: enrolled subjects ride through stations (drop-out, prevalence, disagreement) to the cancers that power the test
+   PICTURE the live result: the enrolment figure large, the route of stations with counts, the expected paired 2x2 table
+   COLOUR white or night #0e1116 ground, metro blue #0a5cff leads, red #e6261f for the parallel design, amber #ffb400 marks the current choice
+   TYPE Figtree 800 + Figtree
+   LAYOUT laptop: blue title band; controls left 350px, result right; population first. phone: title, result, controls */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#0d0f12,#eef1f5);--mut:light-dark(#555d6b,#a1a9b7);--line:light-dark(#dfe2e7,#2a2f38);--soft:light-dark(#f4f4f2,#161a21);--blue:light-dark(#0a5cff,#5b93ff);--red:light-dark(#e6261f,#ff6359);--amber:#ffb400;--green:light-dark(#00a05a,#2bc985);--amb-soft:light-dark(#fff3d1,#3a2f10);--blue-soft:light-dark(#e6efff,#15233f)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in-w{max-width:1240px;margin:0 auto}
+h1,h2,h3{line-height:1.05;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.4vw,48px);font-weight:800}
+h2{font-size:clamp(24px,2.6vw,30px);font-weight:800;margin-bottom:8px}
+h3{font-size:17px;font-weight:600;letter-spacing:0}
+.top{background:#0a5cff;color:#fff;padding-block:clamp(24px,3.4vw,44px)}
+.top p{margin:12px 0 0;max-width:68ch;font-size:17px;color:#e3ecff}
+.alt{background:var(--soft)}
+.work{display:grid;gap:28px 40px;grid-template-columns:minmax(0,1fr);grid-template-areas:"res" "ctl"}
+.res{grid-area:res}
+.ctl{grid-area:ctl}
+@media(min-width:880px){.work{grid-template-columns:350px minmax(0,1fr);grid-template-areas:"ctl res"}}
+@media(min-width:600px) and (max-width:879px){.ctl{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}}
+fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:18px 0 22px}
+fieldset:first-child{border-top:0;padding-top:0}
+legend{font-weight:800;font-size:20px;letter-spacing:-.01em;line-height:1.2;padding:0 0 10px;float:left;width:100%}
+fieldset>*:not(legend){clear:both}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label{flex:1 1 0;min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;cursor:pointer;font-weight:600;font-size:15px;line-height:1.25;background:var(--bg)}
+.seg label small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+.seg input:checked+label{border-color:var(--blue);background:var(--blue-soft);box-shadow:inset 0 0 0 1px var(--blue)}
+.seg input:focus-visible+label{outline:3px solid var(--amber);outline-offset:2px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:1fr 1.45fr 1fr;gap:10px}
+.fld{display:block;font-size:15px;color:var(--mut)}
+.box{display:flex;align-items:center;margin-top:4px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding-right:10px}
+.box:focus-within{border-color:var(--blue);outline:3px solid color-mix(in srgb,var(--amber) 70%,transparent)}
+.box input,.box select{flex:1;width:100%;min-height:44px;border:0;background:transparent;color:var(--ink);font:500 16px Figtree,system-ui,sans-serif;padding:0 10px;outline:0;font-variant-numeric:tabular-nums}
+.box i{font-style:normal;color:var(--mut);white-space:nowrap}
+.box select{padding-right:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chips button,.ghost{min-height:36px;padding:4px 12px;border:1.5px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);font:500 14px Figtree,system-ui,sans-serif;cursor:pointer}
+.chips button:hover,.ghost:hover{border-color:var(--blue)}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips button:focus-visible,.ghost:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.top .in-w{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 32px}
+.top .in-w>div{flex:1 1 520px}
+.rst{display:inline-flex;align-items:center;gap:8px;flex:none;min-height:46px;padding:10px 22px 10px 18px;border:0;border-radius:12px;background:#fff;color:#0a5cff;font:800 16px Figtree,system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 18px -8px rgba(0,0,0,.45)}
+.rst svg{width:18px;height:18px}
+.rst:hover{background:#ffe9a8;color:#0a2f8a}
+.rst:active{transform:translateY(1px)}
+.rst:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+@media(prefers-reduced-motion:no-preference){.rst svg{transition:transform .4s}.rst:hover svg{transform:rotate(-180deg)}}
+input[type=range]{width:100%;margin:14px 0 4px;appearance:none;background:transparent;height:28px}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--blue),var(--red))}
+input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--blue),var(--red))}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:26px;height:26px;margin-top:-9px;border-radius:50%;background:var(--bg);border:5px solid var(--ink);cursor:grab}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--bg);border:5px solid var(--ink)}
+input[type=range]:focus-visible{outline:3px solid var(--amber);outline-offset:4px;border-radius:6px}
+.read{margin:4px 0 0;font-size:15px}
+.read b{font-weight:600}
+.src{margin:8px 0 0;font-size:13px;color:var(--mut)}
+.off{opacity:.45}
+.off input,.off button{pointer-events:none}
+.offnote{display:none;font-size:14px;color:var(--mut);margin:0 0 6px}
+.off .offnote{display:block;opacity:1}
+.final{--bg:light-dark(#eef3ff,#131c30);background:var(--bg);border:1.5px solid color-mix(in srgb,var(--blue) 35%,transparent);border-radius:18px;padding:clamp(20px,3vw,34px);box-shadow:0 10px 28px -14px color-mix(in srgb,var(--blue) 45%,transparent)}
+.fl{font-size:15px;font-weight:600;color:var(--blue);margin-bottom:6px}
+.big{font-size:clamp(52px,8vw,92px);font-weight:800;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bigl{font-size:20px;font-weight:600;margin-top:6px}
+.sub:empty{display:none}
+.sub{margin:10px 0 0;color:var(--mut);max-width:62ch}
+.err{color:var(--red);font-weight:600}
+.route{--k:5;list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(var(--k),minmax(0,1fr))}
+.route li{position:relative;padding:36px 10px 0 0}
+.route li::before{content:"";position:absolute;top:10px;left:0;right:0;height:6px;background:var(--lc)}
+.route li:last-child::before{right:auto;width:12px}
+.route li::after{content:"";position:absolute;top:2px;left:0;width:22px;height:22px;border-radius:50%;background:var(--bg);border:5px solid var(--lc)}
+.rn{display:block;font-size:22px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rl{display:block;font-size:14px;color:var(--mut);line-height:1.35}
+.pair:empty{display:none}
+.pair{margin-top:clamp(40px,6vw,72px);padding-top:28px;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr);gap:16px;max-width:760px}
+.pair h3{font-size:22px;font-weight:800;letter-spacing:-.01em}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-weight:600;font-size:14px}
+th:first-child,td:first-child{text-align:left}
+.tt{width:100%;font-size:18px}
+.tt th{font-size:15px}
+.tt th,.tt td{padding:13px 14px}
+.tt td.hl{background:var(--blue-soft);font-weight:600}
+.tt td.hr{background:color-mix(in srgb,var(--red) 14%,transparent);font-weight:600}
+.note{margin:0;font-size:15px}
+.scroll{overflow-x:auto}
+.mini{display:none}
+@media(max-width:600px){
+ .route{grid-template-columns:minmax(0,1fr)}
+ .route li{padding:0 0 16px 38px}
+ .route li::before{top:12px;bottom:0;left:8px;right:auto;width:6px;height:auto}
+ .route li:last-child::before{display:none}
+ .route li::after{top:0}
+ table{font-size:13px}
+ th,td{padding:6px 5px}
+ .mini{display:flex;position:sticky;bottom:0;z-index:5;gap:10px;justify-content:space-between;align-items:baseline;padding:10px 16px;background:var(--ink);color:var(--bg);font-weight:600}
+ .mini b{font-size:20px;font-weight:800}
+}
+@media(prefers-reduced-motion:no-preference){.big{transition:color .3s}.big.flash{color:var(--blue)}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="in-w">
+ <div>
+ <h1>Sample size for AI-assisted upper GI endoscopy</h1>
+ <p>How many subjects to enrol to show that AI raises per-cancer sensitivity, by trial design, by how often the two exams miss the same cancers, and by the gastric cancer prevalence of the screened population.</p>
+</div>
+ <button type="button" class="rst" id="reset" title="Reset to protocol values"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>Reset</button>
+</div></header>
+
+<main class="band"><div class="in-w work">
+ <section class="res" id="res" aria-live="polite">
+  <div class="final">
+   <div class="fl">Final sample size</div>
+   <div class="big" id="bigN">–</div>
+   <div class="bigl" id="bigL">subjects to enrol</div>
+   <p class="sub" id="bigSub"></p>
+   <ol class="route" id="route"></ol>
+  </div>
+  <div class="pair" id="pair"></div>
+ </section>
+
+ <form class="ctl" id="ctl" autocomplete="off">
+  <fieldset><legend>Design</legend>
+   <div class="seg" role="radiogroup" aria-label="Design">
+    <input type="radio" name="design" id="d-tandem" value="tandem" checked><label for="d-tandem">Tandem<small>both exams, same subject</small></label>
+    <input type="radio" name="design" id="d-parallel" value="parallel"><label for="d-parallel">Parallel<small>one exam per arm</small></label>
+   </div>
+  </fieldset>
+  <fieldset><legend>Screened population</legend>
+   <div class="seg" role="radiogroup" aria-label="Population">
+    <input type="radio" name="pop" id="p-fit" value="fit" checked><label for="p-fit">FIT-positive</label>
+    <input type="radio" name="pop" id="p-esd" value="esd"><label for="p-esd">After ESD</label>
+   </div>
+   <div class="grid2" style="margin-top:12px">
+    <label class="fld" for="prev">Prevalence of cancer<span class="box"><input id="prev" type="number" min="0.01" max="100" step="0.1" value="0.8"><i>%</i></span></label>
+    <label class="fld" for="drop">Drop-out or missing<span class="box"><input id="drop" type="number" min="0" max="90" step="1" value="10"><i>%</i></span></label>
+   </div>
+  </fieldset>
+  <fieldset><legend>Sensitivity per cancer</legend>
+   <div class="grid2">
+    <label class="fld" for="s1">Standard UGI<span class="box"><input id="s1" type="number" min="1" max="99.9" step="0.5" value="90"><i>%</i></span></label>
+    <label class="fld" for="s2">AI-assisted UGI<span class="box"><input id="s2" type="number" min="1" max="99.9" step="0.5" value="95"><i>%</i></span></label>
+   </div>
+  </fieldset>
+  <fieldset id="fs-ov"><legend>Overlap of missed cancers</legend>
+   <p class="offnote">Not used: in a parallel design no subject has both exams.</p>
+   <div class="chips" id="ovp" style="margin-top:0"></div>
+   <input type="range" id="ov" min="0" max="100" step="1" value="10" aria-label="Share of AI-missed cancers also missed by standard UGI">
+   <p class="read" id="ovr"></p>
+  </fieldset>
+  <fieldset><legend>Error rates</legend>
+   <div class="grid3">
+    <label class="fld" for="alpha">Alpha<span class="box"><input id="alpha" type="number" min="0.001" max="0.2" step="0.005" value="0.05"></span></label>
+    <label class="fld" for="sides">Test<span class="box"><select id="sides"><option value="2">Two-sided</option><option value="1">One-sided</option></select></span></label>
+    <label class="fld" for="power">Power<span class="box"><input id="power" type="number" min="50" max="99.5" step="1" value="80"><i>%</i></span></label>
+   </div>
+  </fieldset>
+ </form>
+</div></main>
+
+<div class="mini" id="mini"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=n=>Number.isFinite(n)?Math.round(n).toLocaleString('en-US'):'–';
+const pct=(x,d=1)=>{const s=(x*100).toFixed(d);return(s.includes('.')?s.replace(/0+$/,'').replace(/\.$/,''):s)+'%'};
+const num=x=>{const s=String(+(+x).toFixed(3));return s};
+const POPS={
+ fit:{name:'FIT-positive',p:0.8,lo:0.4,hi:1.6,src:'Upper GI cancer at UGI after a positive FIT: 0.8% (95% CI 0.4–1.6). Shah et al., Gastrointest Endosc 2023.'},
+ esd:{name:'After ESD',p:5.2,lo:2.2,hi:8.3,src:'Gastric cancer at the 12-month UGI after endoscopic resection: 5.2% (95% CI 2.2–8.3), derived from Ortigão et al., Endoscopy 2022.'}
+};
+const PRESETS=[
+ {k:'full',name:'Complete',f:()=>100},
+ {k:'mod',name:'Moderate',f:()=>40},
+ {k:'none',name:'None',f:()=>0}
+];
+const DEF={design:'tandem',s1:90,s2:95,ov:10,ovp:null,alpha:0.05,sides:2,power:80,pop:'fit',prev:0.8,drop:10};
+const KEY='ugi-ss-v2';
+let st={...DEF};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)st={...DEF,...s}}catch(e){}
+
+/* ---------- statistics ---------- */
+function qn(p){
+ const a=[-39.69683028665376,220.9460984245205,-275.9285104469687,138.357751867269,-30.66479806614716,2.506628277459239];
+ const b=[-54.47609879822406,161.5858368580409,-155.6989798598866,66.80131188771972,-13.28068155288572];
+ const c=[-0.007784894002430293,-0.3223964580411365,-2.400758277161838,-2.549732539343734,4.374664141464968,2.938163982698783];
+ const d=[0.007784695709041462,0.3224671290700398,2.445134137142996,3.754408661907416];
+ const pl=0.02425;let q,r;
+ if(p<pl){q=Math.sqrt(-2*Math.log(p));return(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1)}
+ if(p>1-pl){q=Math.sqrt(-2*Math.log(1-p));return-((((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1))}
+ q=p-0.5;r=q*q;return(((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1);
+}
+const LF=[0];
+function lf(n){while(LF.length<=n){const k=LF.length;LF.push(LF[k-1]+Math.log(k))}return LF[n]}
+function lpmf(k,n,lp,lq){let v=lf(n)-lf(k)-lf(n-k);if(k>0)v+=k*lp;if(n-k>0)v+=(n-k)*lq;return v}
+function cells(s1,s2,f){
+ const p00=(1-s2)*f,p01=(1-s2)-p00,p10=p01+(s2-s1),p11=s1-p01;
+ const den=Math.sqrt(s1*(1-s1)*s2*(1-s2));
+ return{p11,p10,p01,p00,psi:p10+p01,phi:den>0?(p11*p00-p10*p01)/den:0,ok:p11>=-1e-12&&p10<=1+1e-12};
+}
+function connor(cl,a,sides,pw){
+ const d=cl.p10-cl.p01,za=qn(1-a/sides),zb=qn(pw);
+ return Math.ceil((za*Math.sqrt(cl.psi)+zb*Math.sqrt(cl.psi-d*d))**2/(d*d));
+}
+// P(reject | D discordant pairs), exact conditional McNemar (binomial test of p=0.5)
+function gArr(Dmax,th,a,sides){
+ const g=new Float64Array(Dmax+1),lp=Math.log(th),lq=Math.log(1-th),l5=Math.log(0.5);
+ for(let D=1;D<=Dmax;D++){
+  let F=0,c=-1;
+  for(let k=0;2*k<D;k++){F+=Math.exp(lf(D)-lf(k)-lf(D-k)+D*l5);if(sides*F<=a*(1+1e-7))c=k;else break}
+  if(c<0)continue;
+  let P=0;
+  for(let k=D-c;k<=D;k++)P+=Math.exp(lpmf(k,D,lp,lq));
+  if(sides===2)for(let k=0;k<=c;k++)P+=Math.exp(lpmf(k,D,lp,lq));
+  g[D]=P;
+ }
+ return g;
+}
+const memo=new Map();
+function exactN(cl,a,sides,pw,nA){
+ const key=[cl.p10.toFixed(6),cl.p01.toFixed(6),a,sides,pw].join('|');
+ if(memo.has(key))return memo.get(key);
+ if(memo.size>400)memo.clear();
+ const psi=cl.psi,th=cl.p10/psi,nmax=Math.ceil(nA*1.8)+60;
+ const Dmax=Math.min(nmax,Math.ceil(nmax*psi+10*Math.sqrt(nmax*psi*(1-psi))+20));
+ let res=null;
+ if(Dmax<=4000){
+  const g=gArr(Dmax,th,a,sides),lps=Math.log(psi),lqs=Math.log(1-psi);
+  for(let n=Math.max(2,Math.floor(nA*0.6));n<=nmax;n++){
+   const m=n*psi,s=Math.sqrt(m*(1-psi));
+   const lo=Math.max(1,Math.floor(m-10*s-10)),hi=Math.min(n,Dmax,Math.ceil(m+10*s+10));
+   let P=0;for(let D=lo;D<=hi;D++)P+=Math.exp(lpmf(D,n,lps,lqs))*g[D];
+   if(P>=pw){res=n;break}
+  }
+ }
+ memo.set(key,res);return res;
+}
+function fleiss(p1,p2,a,sides,pw,cc){
+ const d=Math.abs(p2-p1),pb=(p1+p2)/2,za=qn(1-a/sides),zb=qn(pw);
+ const n0=(za*Math.sqrt(2*pb*(1-pb))+zb*Math.sqrt(p1*(1-p1)+p2*(1-p2)))**2/(d*d);
+ return Math.ceil(cc?n0/4*(1+Math.sqrt(1+4/(n0*d)))**2:n0);
+}
+const enrol=(nd,prev,drop)=>Math.ceil(nd/(prev/100*(1-drop/100))-1e-9);
+function tandemN(s,f){
+ const cl=cells(s.s1/100,s.s2/100,f/100),pw=s.power/100;
+ const nA=connor(cl,s.alpha,s.sides,pw);
+ const nE=exactN(cl,s.alpha,s.sides,pw,nA);
+ return{cl,nA,nE,nd:nE??nA,fell:nE==null};
+}
+function parN(s){
+ const p1=s.s1/100,p2=s.s2/100,pw=s.power/100;
+ return{cc:fleiss(p1,p2,s.alpha,s.sides,pw,true),nocc:fleiss(p1,p2,s.alpha,s.sides,pw,false)};
+}
+function check(s){
+ if(!(s.s1>0&&s.s1<100&&s.s2>0&&s.s2<100))return'Sensitivities must be between 0 and 100%.';
+ if(s.s2<=s.s1)return'AI-assisted sensitivity must be higher than standard sensitivity.';
+ if(!(s.alpha>0&&s.alpha<0.5))return'Alpha must be between 0 and 0.5.';
+ if(!(s.power>50&&s.power<100))return'Power must be between 50 and 100%.';
+ if(!(s.prev>0&&s.prev<=100))return'Prevalence must be above 0 and at most 100%.';
+ if(!(s.drop>=0&&s.drop<100))return'Drop-out must be between 0 and 100%.';
+ return'';
+}
+
+/* ---------- controls ---------- */
+const ids=['s1','s2','alpha','power','prev','drop'];
+function toForm(){
+ $('d-'+st.design).checked=true;
+ for(const k of ids)$(k).value=st[k];
+ $('sides').value=String(st.sides);
+ $('p-fit').checked=st.pop==='fit';$('p-esd').checked=st.pop==='esd';
+ $('ov').value=st.ov;
+}
+function fromForm(){
+ for(const k of ids)st[k]=parseFloat($(k).value);
+ st.sides=+$('sides').value;
+ st.design=document.querySelector('[name=design]:checked').value;
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+
+let lastR=null;
+function render(){
+ const err=check(st);
+ const par=st.design==='parallel';
+ $('fs-ov').classList.toggle('off',par);
+ $('ovp').innerHTML=PRESETS.map(p=>`<button type="button" data-k="${p.k}" aria-pressed="${st.ovp===p.k}">${p.name} ${num(p.f(st))}%</button>`).join('');
+ const P=POPS[st.pop];
+ if(err){
+  lastR={err};
+  $('bigN').textContent='–';$('bigL').textContent='subjects to enrol';
+  $('bigSub').innerHTML=`<span class="err">${err}</span>`;
+  $('route').innerHTML='';$('pair').innerHTML='';$('mini').innerHTML='';$('ovr').textContent='';
+  return;
+ }
+ const T=tandemN(st,st.ov),Pn=parN(st);
+ const cl=T.cl;
+ $('ovr').innerHTML=`<b>${num(st.ov)}%</b> of cancers missed with AI are also missed by standard UGI. Discordant pairs: <b>${pct(cl.psi)}</b> of cancers.`;
+ const keep=1-st.drop/100,pv=st.prev/100;
+ let N,nd,route,sub,miniT;
+ if(!par){
+  nd=T.nd;N=enrol(nd,st.prev,st.drop);
+  $('bigL').textContent='subjects to enrol, each having both exams';
+  sub=T.fell?'The exact search is too large for these inputs, so the Connor approximation is shown.':'';
+  route=[
+   {n:N,l:'enrolled',c:'var(--blue)'},
+   {n:N*keep,l:`complete both exams (${num(st.drop)}% lost)`,c:'var(--blue)'},
+   {n:nd,l:`have gastric cancer (${num(st.prev)}%)`,c:'var(--amber)'},
+   {n:nd*cl.psi,l:'found by one exam only',c:'var(--red)'},
+   {n:nd*cl.p10,l:`found only with AI, against ${fmt(nd*cl.p01)} only without`,c:'var(--green)'}
+  ];
+  const c=k=>fmt(nd*cl[k]),pp=k=>pct(cl[k]);
+  $('pair').innerHTML=`<h3>Expected paired results among the ${fmt(nd)} cancers</h3>
+  <div class="scroll"><table class="tt"><thead><tr><th>Standard UGI</th><th>AI detects</th><th>AI misses</th><th>Total</th></tr></thead><tbody>
+  <tr><td>Detects</td><td>${c('p11')} <small>(${pp('p11')})</small></td><td class="hr">${c('p01')} <small>(${pp('p01')})</small></td><td>${fmt(nd*st.s1/100)}</td></tr>
+  <tr><td>Misses</td><td class="hl">${c('p10')} <small>(${pp('p10')})</small></td><td>${c('p00')} <small>(${pp('p00')})</small></td><td>${fmt(nd*(1-st.s1/100))}</td></tr>
+  <tr><td>Total</td><td>${fmt(nd*st.s2/100)}</td><td>${fmt(nd*(1-st.s2/100))}</td><td>${fmt(nd)}</td></tr></tbody></table></div>`;
+  miniT=`<span><b>${fmt(N)}</b> to enrol</span><span>${fmt(nd)} cancers</span>`;
+ }else{
+  nd=Pn.cc;const Na=enrol(nd,st.prev,st.drop);N=2*Na;
+  $('bigL').textContent=`subjects to enrol, ${fmt(Na)} per arm`;
+  sub='';
+  route=[
+   {n:N,l:'enrolled in two arms',c:'var(--red)'},
+   {n:Na,l:'randomised to each arm',c:'var(--red)'},
+   {n:Na*keep,l:`complete the exam (${num(st.drop)}% lost)`,c:'var(--red)'},
+   {n:nd,l:`have gastric cancer, per arm (${num(st.prev)}%)`,c:'var(--amber)'},
+   {n:nd*st.s2/100,l:`detected with AI, against ${fmt(nd*st.s1/100)} without`,c:'var(--green)'}
+  ];
+  $('pair').innerHTML='';
+  miniT=`<span><b>${fmt(N)}</b> to enrol</span><span>${fmt(Na)} per arm</span>`;
+ }
+ const b=$('bigN');b.textContent=fmt(N);b.classList.add('flash');setTimeout(()=>b.classList.remove('flash'),300);
+ $('bigSub').textContent=sub;
+ $('route').innerHTML=route.map(r=>`<li style="--lc:${r.c}"><span class="rn">${fmt(r.n)}</span><span class="rl">${r.l}</span></li>`).join('');
+ $('mini').innerHTML=miniT;
+ lastR={T,Pn,N,nd};
+ save();
+}
+
+
+/* ---------- events ---------- */
+let raf=0;const later=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(render)};
+$('ctl').addEventListener('input',e=>{
+ const t=e.target;fromForm();
+ if(t.id==='ov'){st.ov=+t.value;st.ovp=(PRESETS.find(p=>p.f(st)===st.ov)||{}).k||null}
+ if(t.id==='prev'){st.pop=Object.keys(POPS).find(k=>POPS[k].p===st.prev)||'custom';$('p-fit').checked=st.pop==='fit';$('p-esd').checked=st.pop==='esd'}
+ if(t.name==='pop'){st.pop=t.value;const P=POPS[st.pop];if(P){st.prev=P.p;$('prev').value=P.p}}
+ later();
+});
+$('ctl').addEventListener('submit',e=>e.preventDefault());
+$('ovp').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=PRESETS.find(x=>x.k===b.dataset.k);st.ovp=p.k;st.ov=p.f(st);$('ov').value=st.ov;render()});
+$('reset').addEventListener('click',()=>{st={...DEF};toForm();render()});
+toForm();render();
+window.__ss={tandemN,parN,cells,exactN,connor,fleiss,enrol};
+}
+</script>
+</body>
+</html>
